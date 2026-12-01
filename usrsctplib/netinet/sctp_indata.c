@@ -4488,7 +4488,14 @@ sctp_handle_sack(struct mbuf *m, int offset_seg, int offset_dup,
 	/* CMT DAC algo */
 	this_sack_lowest_newack = 0;
 	SCTP_STAT_INCR(sctps_slowpath_sack);
-	stcb->asoc.gap_sacks++;
+	/*
+	 * Only SACKs with gap blocks: the slow path also takes those without
+	 * any, whenever PR-SCTP chunks are outstanding or an earlier SACK had
+	 * gaps, and the express path never takes one with gap blocks.
+	 */
+	if ((num_seg > 0) || (num_nr_seg > 0)) {
+		stcb->asoc.gap_sacks++;
+	}
 	last_tsn = cum_ack;
 	cmt_dac_flag = flags & SCTP_SACK_CMT_DAC;
 #ifdef SCTP_ASOCLOG_OF_TSNS
